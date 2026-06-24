@@ -1,0 +1,40 @@
+# ============================
+# AWS CREDENTIALS — NEVER COMMIT
+# ============================
+.aws/
+credentials
+*.pem
+*.key
+
+# Environment files with secrets
+.env
+.env.*
+!.env.example
+
+# ============================
+# Python
+# ============================
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+venv/
+.venv/
+env/
+dist/
+build/
+*.egg-info/
+
+# ============================
+# OS
+# ============================
+.DS_Store
+Thumbs.db
+
+# ============================
+# IDEs
+# ============================
+.vscode/
+.idea/
+*.swp

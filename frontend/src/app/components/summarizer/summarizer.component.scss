@@ -1,0 +1,225 @@
+$primary: #6366f1;
+$primary-hover: #4f46e5;
+$success: #22c55e;
+$error: #ef4444;
+$text: #111827;
+$text-muted: #6b7280;
+$border: #e5e7eb;
+$bg: #f9fafb;
+$white: #ffffff;
+$radius: 12px;
+
+.page {
+  min-height: 100vh;
+  background: $bg;
+  padding: 40px 16px;
+}
+
+.container {
+  max-width: 680px;
+  margin: 0 auto;
+}
+
+// Header
+.header {
+  text-align: center;
+  margin-bottom: 32px;
+}
+
+.title {
+  font-size: 28px;
+  font-weight: 700;
+  color: $text;
+  margin-bottom: 6px;
+}
+
+.subtitle {
+  font-size: 14px;
+  color: $text-muted;
+  margin-bottom: 12px;
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 500;
+
+  &.online  { background: #dcfce7; color: #15803d; .status-dot { background: $success; } }
+  &.offline { background: #fee2e2; color: #b91c1c; .status-dot { background: $error; } }
+}
+
+.status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+
+// Card
+.card {
+  background: $white;
+  border-radius: $radius;
+  border: 1px solid $border;
+  padding: 28px;
+  margin-bottom: 20px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+}
+
+// Upload zone
+.upload-zone {
+  border: 2px dashed $border;
+  border-radius: $radius;
+  padding: 40px 24px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  margin-bottom: 24px;
+
+  &:hover       { border-color: $primary; background: #f5f3ff; }
+  &.drag-over   { border-color: $primary; background: #ede9fe; transform: scale(1.01); }
+  &.file-selected { border-color: $success; background: #f0fdf4; border-style: solid; }
+}
+
+.upload-icon { font-size: 36px; margin-bottom: 12px; }
+
+.upload-text {
+  font-size: 15px;
+  color: $text;
+  margin-bottom: 4px;
+  &.selected { color: #15803d; font-weight: 500; }
+}
+
+.upload-subtext { font-size: 12px; color: $text-muted; }
+
+// Style selector
+.field { margin-bottom: 24px; }
+
+.field-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: $text;
+  margin-bottom: 10px;
+}
+
+.style-options {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.style-option {
+  border: 1.5px solid $border;
+  border-radius: 8px;
+  padding: 12px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  text-align: center;
+
+  &:hover  { border-color: $primary; }
+  &.active { border-color: $primary; background: #f5f3ff; }
+}
+
+.option-label { display: block; font-size: 13px; font-weight: 600; color: $text; margin-bottom: 3px; }
+.option-desc  { display: block; font-size: 11px; color: $text-muted; }
+
+// Buttons
+.actions { display: flex; gap: 10px; }
+
+.btn {
+  padding: 10px 24px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  &:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  &.btn-primary {
+    background: $primary;
+    color: $white;
+    flex: 1;
+    &:hover:not(:disabled) { background: $primary-hover; }
+  }
+
+  &.btn-secondary {
+    background: $white;
+    color: $text;
+    border: 1.5px solid $border;
+    &:hover { border-color: $text-muted; }
+  }
+
+  &.btn-ghost {
+    background: transparent;
+    color: $text-muted;
+    padding: 6px 14px;
+    font-size: 13px;
+    border: 1px solid $border;
+    &:hover { color: $text; }
+  }
+}
+
+.spinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgba(255,255,255,0.3);
+  border-top-color: white;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+// Error
+.error-box {
+  margin-top: 16px;
+  padding: 12px 16px;
+  background: #fee2e2;
+  border-radius: 8px;
+  color: #b91c1c;
+  font-size: 13px;
+}
+
+// Results
+.result-card { border-color: #d1fae5; }
+
+.result-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 16px;
+}
+
+.result-title { font-size: 16px; font-weight: 700; color: $text; margin-bottom: 2px; }
+.result-meta  { font-size: 12px; color: $text-muted; }
+
+.result-body {
+  background: $bg;
+  border-radius: 8px;
+  padding: 16px;
+}
+
+.summary-text {
+  font-size: 14px;
+  line-height: 1.7;
+  color: $text;
+
+  ul {
+    margin: 0;
+    padding-left: 20px;
+    list-style-type: disc;
+
+    li {
+      margin-bottom: 6px;
+    }
+  }
+}

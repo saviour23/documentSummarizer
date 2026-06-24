@@ -1,0 +1,99 @@
+<div class="page">
+  <div class="container">
+
+    <!-- Header -->
+    <div class="header">
+      <h1 class="title">Document Summarizer</h1>
+      <p class="subtitle">Powered by Amazon Nova Micro · AWS Bedrock · Sydney Region</p>
+
+      <!-- Backend status dot -->
+      <div class="status-badge" [class.online]="backendOnline" [class.offline]="!backendOnline">
+        <span class="status-dot"></span>
+        {{ backendOnline ? 'Backend connected' : 'Backend offline — run: uvicorn main:app --reload' }}
+      </div>
+    </div>
+
+    <!-- Upload card -->
+    <div class="card">
+
+      <!-- Drag & drop zone -->
+      <div
+        class="upload-zone"
+        [class.drag-over]="isDragOver"
+        [class.file-selected]="selectedFile"
+        (dragover)="onDragOver($event)"
+        (dragleave)="onDragLeave($event)"
+        (drop)="onDrop($event)"
+        (click)="fileInput.click()"
+      >
+        <input #fileInput type="file" accept=".txt,.pdf" hidden (change)="onFileSelected($event)" />
+
+        <div class="upload-icon">📄</div>
+
+        @if (!selectedFile) {
+          <p class="upload-text">Drag & drop a <strong>.txt or .pdf file</strong> here</p>
+          <p class="upload-subtext">or click to browse</p>
+        } @else {
+          <p class="upload-text selected">✅ {{ selectedFile.name }}</p>
+          <p class="upload-subtext">{{ (selectedFile.size / 1024).toFixed(1) }} KB · Click to change</p>
+        }
+      </div>
+
+      <!-- Style selector -->
+      <div class="field">
+        <label class="field-label">Summary Style</label>
+        <div class="style-options">
+          @for (option of styleOptions; track option.value) {
+            <label class="style-option" [class.active]="selectedStyle === option.value">
+              <input type="radio" name="style" [value]="option.value" [(ngModel)]="selectedStyle" hidden />
+              <span class="option-label">{{ option.label }}</span>
+              <span class="option-desc">{{ option.description }}</span>
+            </label>
+          }
+        </div>
+      </div>
+
+      <!-- Buttons -->
+      <div class="actions">
+        <button
+          class="btn btn-primary"
+          [disabled]="!selectedFile || isLoading || !backendOnline"
+          (click)="onSubmit()"
+        >
+          @if (!isLoading) {
+            ✨ Summarize
+          } @else {
+            <span class="spinner"></span> Summarizing...
+          }
+        </button>
+
+        @if (selectedFile || summary) {
+          <button class="btn btn-secondary" (click)="onReset()">Reset</button>
+        }
+      </div>
+
+      <!-- Error -->
+      @if (errorMessage) {
+        <div class="error-box">⚠️ {{ errorMessage }}</div>
+      }
+
+    </div>
+
+    <!-- Results card -->
+    @if (summary) {
+      <div class="card result-card">
+        <div class="result-header">
+          <div>
+            <h2 class="result-title">Summary</h2>
+            <p class="result-meta">{{ filename }} · {{ selectedStyle }}</p>
+          </div>
+          <button class="btn btn-ghost" (click)="copyToClipboard()">📋 Copy</button>
+        </div>
+        <div class="result-body">
+          <div class="summary-text" [innerHTML]="formattedSummary"></div>
+        </div>
+      </div>
+    }
+
+  </div>
+</div>
