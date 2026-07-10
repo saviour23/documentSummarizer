@@ -17,3 +17,8 @@ export interface StyleOption {
   label: string;
   description: string;
 }
+
+export interface ChatMessage {
+  role: 'user' | 'assistant';
+  content: string;
+}

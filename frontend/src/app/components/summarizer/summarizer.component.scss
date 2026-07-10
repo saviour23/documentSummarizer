@@ -179,6 +179,14 @@ $radius: 12px;
 
 @keyframes spin { to { transform: rotate(360deg); } }
 
+.streaming-cursor {
+  display: inline-block;
+  color: $primary;
+  animation: blink 0.7s step-end infinite;
+}
+
+@keyframes blink { 50% { opacity: 0; } }
+
 // Error
 .error-box {
   margin-top: 16px;
@@ -207,6 +215,119 @@ $radius: 12px;
   border-radius: 8px;
   padding: 16px;
 }
+
+// Chat
+.chat-card { border-color: #e0e7ff; }
+
+.chat-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.chat-messages {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 16px;
+  max-height: 420px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.chat-message {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-width: 80%;
+
+  &.user-msg {
+    align-self: flex-end;
+    align-items: flex-end;
+
+    .message-bubble {
+      background: $primary;
+      color: $white;
+      border-radius: 16px 16px 4px 16px;
+    }
+  }
+
+  &.assistant-msg {
+    align-self: flex-start;
+    align-items: flex-start;
+
+    .message-bubble {
+      background: $bg;
+      color: $text;
+      border: 1px solid $border;
+      border-radius: 16px 16px 16px 4px;
+    }
+  }
+}
+
+.message-bubble {
+  padding: 10px 14px;
+  font-size: 14px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.message-label {
+  font-size: 11px;
+  color: $text-muted;
+  padding: 0 4px;
+}
+
+.chat-input-row {
+  display: flex;
+  gap: 10px;
+  align-items: flex-end;
+  border-top: 1px solid $border;
+  padding-top: 16px;
+}
+
+.chat-input {
+  flex: 1;
+  padding: 10px 14px;
+  border: 1.5px solid $border;
+  border-radius: 8px;
+  font-size: 14px;
+  font-family: inherit;
+  resize: none;
+  outline: none;
+  transition: border-color 0.15s;
+  line-height: 1.5;
+
+  &:focus { border-color: $primary; }
+  &:disabled { background: $bg; color: $text-muted; cursor: not-allowed; }
+}
+
+.chat-send {
+  flex-shrink: 0;
+  padding: 10px 20px;
+  min-width: 72px;
+}
+
+// RAG Q&A
+.rag-card { border-color: #fde68a; }
+
+.rag-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 16px;
+}
+
+.streaming-cursor {
+  display: inline-block;
+  animation: blink 1s step-start infinite;
+  color: $primary;
+  font-weight: 700;
+}
+
+@keyframes blink { 50% { opacity: 0; } }
 
 .summary-text {
   font-size: 14px;

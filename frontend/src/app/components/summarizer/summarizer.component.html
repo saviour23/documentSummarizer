@@ -87,10 +87,113 @@
             <h2 class="result-title">Summary</h2>
             <p class="result-meta">{{ filename }} · {{ selectedStyle }}</p>
           </div>
-          <button class="btn btn-ghost" (click)="copyToClipboard()">📋 Copy</button>
+          @if (!isLoading) {
+            <button class="btn btn-ghost" (click)="copyToClipboard()">📋 Copy</button>
+          }
         </div>
         <div class="result-body">
           <div class="summary-text" [innerHTML]="formattedSummary"></div>
+          @if (isLoading) {
+            <span class="streaming-cursor">▌</span>
+          }
+        </div>
+      </div>
+
+      <!-- Chat card -->
+      <div class="card chat-card">
+        <div class="chat-header">
+          <h2 class="result-title">💬 Chat about this document</h2>
+          @if (chatMessages.length > 0) {
+            <button class="btn btn-ghost" (click)="onResetChat()">Clear</button>
+          }
+        </div>
+
+        @if (chatMessages.length > 0) {
+          <div class="chat-messages">
+            @for (msg of chatMessages; track $index) {
+              <div class="chat-message" [class.user-msg]="msg.role === 'user'" [class.assistant-msg]="msg.role === 'assistant'">
+                <div class="message-bubble">
+                  {{ msg.content }}@if (msg.role === 'assistant' && isChatLoading && $last) {<span class="streaming-cursor">▌</span>}
+                </div>
+                <div class="message-label">{{ msg.role === 'user' ? 'You' : 'Nova Micro' }}</div>
+              </div>
+            }
+          </div>
+        }
+
+        @if (chatError) {
+          <div class="error-box">⚠️ {{ chatError }}</div>
+        }
+
+        <div class="chat-input-row">
+          <textarea
+            class="chat-input"
+            placeholder="Ask a question about the document… (Enter to send)"
+            [(ngModel)]="chatQuestion"
+            (keydown)="onChatKeydown($event)"
+            [disabled]="isChatLoading || !backendOnline"
+            rows="2"
+          ></textarea>
+          <button
+            class="btn btn-primary chat-send"
+            [disabled]="!chatQuestion.trim() || isChatLoading || !backendOnline"
+            (click)="onSendQuestion()"
+          >
+            @if (!isChatLoading) { Send } @else { <span class="spinner"></span> }
+          </button>
+        </div>
+      </div>
+
+      <!-- RAG Q&A card -->
+      <div class="card rag-card">
+        <div class="rag-header">
+          <div>
+            <h2 class="result-title">🔍 Ask with RAG</h2>
+            <p class="result-meta">Searches only the most relevant parts of your document · cheaper &amp; more accurate</p>
+          </div>
+          @if (ragMessages.length > 0) {
+            <button class="btn btn-ghost" (click)="onResetRag()">Clear</button>
+          }
+        </div>
+
+        @if (ragMessages.length > 0) {
+          <div class="chat-messages">
+            @for (msg of ragMessages; track $index) {
+              <div class="chat-message" [class.user-msg]="msg.role === 'user'" [class.assistant-msg]="msg.role === 'assistant'">
+                <div class="message-bubble">
+                  @if (msg.role === 'assistant') {
+                    <span [innerHTML]="formatRagMessage(msg.content)"></span>
+                  } @else {
+                    {{ msg.content }}
+                  }
+                  @if (msg.role === 'assistant' && isRagLoading && $last) {<span class="streaming-cursor">▌</span>}
+                </div>
+                <div class="message-label">{{ msg.role === 'user' ? 'You' : 'RAG Answer' }}</div>
+              </div>
+            }
+          </div>
+        }
+
+        @if (ragError) {
+          <div class="error-box">⚠️ {{ ragError }}</div>
+        }
+
+        <div class="chat-input-row">
+          <textarea
+            class="chat-input"
+            placeholder="Ask a question — only relevant chunks are sent to the LLM (Enter to send)"
+            [(ngModel)]="ragQuestion"
+            (keydown)="onRagKeydown($event)"
+            [disabled]="isRagLoading || !backendOnline || !filename"
+            rows="2"
+          ></textarea>
+          <button
+            class="btn btn-primary chat-send"
+            [disabled]="!ragQuestion.trim() || isRagLoading || !backendOnline || !filename"
+            (click)="onAskRag()"
+          >
+            @if (!isRagLoading) { Ask } @else { <span class="spinner"></span> }
+          </button>
         </div>
       </div>
     }

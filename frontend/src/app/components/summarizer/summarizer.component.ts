@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { SummarizerService } from '../../services/summarizer.service';
-import { SummaryResponse, SummaryStyle, StyleOption } from '../../models/summary.model';
+import { ChatMessage, SummaryStyle, StyleOption } from '../../models/summary.model';
 
 @Component({
   selector: 'app-summarizer',
@@ -23,6 +23,17 @@ export class SummarizerComponent implements OnInit {
   errorMessage: string = '';
   backendOnline: boolean = false;
   isDragOver: boolean = false;
+
+  chatMessages: ChatMessage[] = [];
+  chatQuestion: string = '';
+  isChatLoading: boolean = false;
+  chatError: string = '';
+
+  // RAG Q&A state
+  ragMessages: ChatMessage[] = [];
+  ragQuestion: string = '';
+  isRagLoading: boolean = false;
+  ragError: string = '';
 
   styleOptions: StyleOption[] = [
     { value: 'brief',    label: 'Brief',    description: '3-5 concise sentences' },
@@ -49,6 +60,13 @@ export class SummarizerComponent implements OnInit {
     return this.sanitizer.bypassSecurityTrustHtml(
       `<span style="white-space:pre-wrap">${this.escapeHtml(this.summary)}</span>`
     );
+  }
+
+  formatRagMessage(content: string): SafeHtml {
+    const html = this.escapeHtml(content)
+      .replace(/\n/g, '<br>')
+      .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+    return this.sanitizer.bypassSecurityTrustHtml(html);
   }
 
   private escapeHtml(text: string): string {
@@ -120,20 +138,23 @@ export class SummarizerComponent implements OnInit {
     this.isLoading = true;
     this.errorMessage = '';
     this.summary = '';
+    this.filename = this.selectedFile.name;
 
-    this.summarizerService.summarize(this.selectedFile, this.selectedStyle).subscribe({
-      next: (response: SummaryResponse) => {
-        this.summary = response.summary;
-        this.filename = response.filename;
-        this.isLoading = false;
+    this.summarizerService.summarizeStream(this.selectedFile, this.selectedStyle).subscribe({
+      next: (chunk: string) => {
+        this.summary += chunk;
         this.cdr.detectChanges();
       },
       error: (err) => {
-        console.error('[SummarizerComponent] error callback fired:', err);
-        this.errorMessage = err?.error?.error || 'Something went wrong. Is the backend running?';
+        console.error('[SummarizerComponent] stream error:', err);
+        this.errorMessage = err?.detail || err?.error || 'Something went wrong. Is the backend running?';
         this.isLoading = false;
         this.cdr.detectChanges();
-      }
+      },
+      complete: () => {
+        this.isLoading = false;
+        this.cdr.detectChanges();
+      },
     });
   }
 
@@ -143,6 +164,100 @@ export class SummarizerComponent implements OnInit {
     this.filename = '';
     this.errorMessage = '';
     this.selectedStyle = 'brief';
+    this.chatMessages = [];
+    this.chatQuestion = '';
+    this.chatError = '';
+    this.ragMessages = [];
+    this.ragQuestion = '';
+    this.ragError = '';
+  }
+
+  onSendQuestion(): void {
+    if (!this.chatQuestion.trim() || !this.selectedFile || this.isChatLoading) return;
+
+    const question = this.chatQuestion.trim();
+    this.chatQuestion = '';
+    this.chatError = '';
+
+    // history = all completed turns before this question
+    const history = [...this.chatMessages];
+    this.chatMessages.push({ role: 'user', content: question });
+    this.chatMessages.push({ role: 'assistant', content: '' });
+    this.isChatLoading = true;
+
+    this.summarizerService.chatStream(this.selectedFile, question, history).subscribe({
+      next: (chunk: string) => {
+        this.chatMessages[this.chatMessages.length - 1].content += chunk;
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        this.chatMessages.pop();
+        this.chatError = err?.detail || err?.error || 'Something went wrong. Is the backend running?';
+        this.isChatLoading = false;
+        this.cdr.detectChanges();
+      },
+      complete: () => {
+        this.isChatLoading = false;
+        this.cdr.detectChanges();
+      },
+    });
+  }
+
+  onChatKeydown(event: KeyboardEvent): void {
+    if (event.key === 'Enter' && !event.shiftKey) {
+      event.preventDefault();
+      this.onSendQuestion();
+    }
+  }
+
+  onResetChat(): void {
+    this.chatMessages = [];
+    this.chatQuestion = '';
+    this.chatError = '';
+  }
+
+  onAskRag(): void {
+    if (!this.ragQuestion.trim() || !this.filename || this.isRagLoading) return;
+
+    const question = this.ragQuestion.trim();
+    this.ragQuestion = '';
+    this.ragError = '';
+
+    // history = all completed turns before this question
+    const history = [...this.ragMessages];
+    this.ragMessages.push({ role: 'user', content: question });
+    this.ragMessages.push({ role: 'assistant', content: '' });
+    this.isRagLoading = true;
+
+    this.summarizerService.askQuestion(this.filename, question, history).subscribe({
+      next: (chunk: string) => {
+        this.ragMessages[this.ragMessages.length - 1].content += chunk;
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        this.ragMessages.pop();
+        this.ragError = err?.detail || err?.error || 'Could not get an answer. Make sure the document was summarized first.';
+        this.isRagLoading = false;
+        this.cdr.detectChanges();
+      },
+      complete: () => {
+        this.isRagLoading = false;
+        this.cdr.detectChanges();
+      },
+    });
+  }
+
+  onRagKeydown(event: KeyboardEvent): void {
+    if (event.key === 'Enter' && !event.shiftKey) {
+      event.preventDefault();
+      this.onAskRag();
+    }
+  }
+
+  onResetRag(): void {
+    this.ragMessages = [];
+    this.ragQuestion = '';
+    this.ragError = '';
   }
 
   copyToClipboard(): void {

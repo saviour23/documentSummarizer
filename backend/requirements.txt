@@ -3,3 +3,6 @@ uvicorn[standard]
 boto3
 pypdf
 python-multipart
+pydantic-settings
+psycopg2-binary
+pgvector
